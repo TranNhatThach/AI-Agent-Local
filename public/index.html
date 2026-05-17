@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AetherChat is a premium, high-performance, local-first conversational AI interface. Seamlessly connect and stream responses from local Ollama instances, OpenAI GPT-4o, Google Gemini, or custom OpenAI-compatible endpoints with full system controls.">
+  <title>AetherChat - Premium Local & Custom AI Terminal</title>
+  
+  <!-- Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Markdown & Code Highlight CDN Styles -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css">
+  
+  <!-- Custom Styling System -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Lucide Icons Library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+  <!-- Dynamic Space Background with Grid Overlay -->
+  <div class="space-bg">
+    <div class="grid-overlay"></div>
+    <div class="ambient-glow glow-blue"></div>
+    <div class="ambient-glow glow-purple"></div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- LEFT SIDEBAR: Chat History & App Info -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-area">
+          <div class="logo-orb"></div>
+          <span class="logo-text">Aether<span>Chat</span></span>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebarCloseBtn" title="Close Sidebar">
+          <i data-lucide="chevron-left"></i>
+        </button>
+      </div>
+
+      <button class="new-chat-btn" id="newChatBtn">
+        <i data-lucide="plus"></i>
+        <span>New Chat</span>
+      </button>
+
+      <!-- Scrollable History List -->
+      <div class="chat-history-container">
+        <div class="history-label">Recent Chats</div>
+        <div class="history-list" id="historyList">
+          <!-- Chat list items will be generated dynamically -->
+        </div>
+      </div>
+
+      <!-- Connection Status Widget -->
+      <div class="status-widget">
+        <div class="status-header">
+          <span class="status-indicator" id="statusIndicator"></span>
+          <span class="status-label" id="statusLabel">Checking Connection...</span>
+        </div>
+        <button class="quick-status-btn" id="quickStatusBtn">
+          <i data-lucide="refresh-cw"></i>
+          <span>Refresh API</span>
+        </button>
+      </div>
+      
+      <!-- Footer settings info -->
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">AC</div>
+          <div class="profile-info">
+            <span class="username">Local Operator</span>
+            <span class="role">Admin Console</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="footerSettingsBtn" title="Configure App">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CHAT PLAYGROUND -->
+    <main class="chat-area">
+      <!-- Chat Header -->
+      <header class="chat-header">
+        <div class="header-left">
+          <button class="icon-btn sidebar-toggle" id="sidebarToggleBtn" title="Open Sidebar">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="active-chat-meta">
+            <h1 class="chat-title" id="chatTitleDisplay">New Conversation</h1>
+            <div class="model-badge-wrapper">
+              <span class="active-provider-badge" id="headerProviderBadge">Ollama</span>
+              <span class="active-model-badge" id="headerModelBadge">loading...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Quick Preset dropdown -->
+          <div class="select-wrapper system-preset-wrapper">
+            <i data-lucide="sparkles" class="select-icon"></i>
+            <select id="quickSystemPreset" class="preset-dropdown">
+              <option value="assistant">General Assistant</option>
+              <option value="coder">Software Engineer</option>
+              <option value="creative">Creative Novelist</option>
+              <option value="tutor">Academic Tutor</option>
+            </select>
+          </div>
+          
+          <button class="btn btn-secondary" id="openSettingsBtn">
+            <i data-lucide="settings"></i>
+            <span>Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Message History Stage -->
+      <div class="message-stage" id="messageStage">
+        <!-- WELCOME SCREEN (Shown when conversation is empty) -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-branding">
+            <div class="pulsing-logo">
+              <div class="logo-ring ring-1"></div>
+              <div class="logo-ring ring-2"></div>
+              <div class="logo-ring ring-3"></div>
+              <i data-lucide="bot" class="welcome-bot-icon"></i>
+            </div>
+            <h2>AetherChat Private Engine</h2>
+            <p>Your local space. Fully confidential. Connect to any model on your PC or API keys.</p>
+          </div>
+
+          <div class="welcome-grid">
+            <div class="welcome-card" onclick="sendStarterPrompt('Explain Quantum Computing like I\'m five years old.')">
+              <i data-lucide="lightbulb" class="card-icon col-yellow"></i>
+              <h3>Explain Concepts</h3>
+              <p>"Explain Quantum Computing like I'm five years old..."</p>
+              <span class="card-action">Use Prompt <i data-lucide="arrow-right"></i></span>
+            </div>
+            
+            <div class="welcome-card" onclick="sendStarterPrompt('Write an elegant JavaScript function to sort a nested object recursively by its keys.')">
+              <i data-lucide="code-2" class="card-icon col-blue"></i>
+              <h3>Write & Refactor Code</h3>
+              <p>"Write an elegant JavaScript function to sort a nested object recursively..."</p>
+              <span class="card-action">Use Prompt <i data-lucide="arrow-right"></i></span>
+            </div>
+
+            <div class="welcome-card" onclick="sendStarterPrompt('Draft a marketing email sequence for an indie-hacker launching an AI productivity app.')">
+              <i data-lucide="pen-tool" class="card-icon col-purple"></i>
+              <h3>Content Generation</h3>
+              <p>"Draft a marketing email sequence for an indie-hacker..."</p>
+              <span class="card-action">Use Prompt <i data-lucide="arrow-right"></i></span>
+            </div>
+
+            <div class="welcome-card" onclick="sendStarterPrompt('What are some effective system prompt architectures to avoid hallucinations in local LLMs?')">
+              <i data-lucide="cpu" class="card-icon col-green"></i>
+              <h3>LLM Architecture</h3>
+              <p>"What are some effective system prompt architectures to avoid hallucinations?..."</p>
+              <span class="card-action">Use Prompt <i data-lucide="arrow-right"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Message List -->
+        <div class="messages-list" id="messagesList"></div>
+        
+        <!-- Bouncing Loading Capsule -->
+        <div class="loading-capsule" id="loadingCapsule" style="display: none;">
+          <div class="capsule-content">
+            <i data-lucide="loader-2" class="spin-icon"></i>
+            <span id="loadingStatusText">Aether AI is thinking...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Chat Controls & Text Input -->
+      <footer class="chat-footer-controls">
+        <div class="floating-controls-bar">
+          <button class="control-btn" id="clearChatBtn" title="Clear All Messages">
+            <i data-lucide="trash-2"></i>
+            <span>Clear Chat</span>
+          </button>
+          
+          <button class="control-btn border-red" id="stopGenerationBtn" style="display: none;" title="Stop AI Generation">
+            <i data-lucide="square"></i>
+            <span>Stop Generating</span>
+          </button>
+
+          <button class="control-btn" id="regenerateBtn" style="display: none;" title="Regenerate last response">
+            <i data-lucide="refresh-ccw"></i>
+            <span>Regenerate</span>
+          </button>
+        </div>
+
+        <div class="chat-input-capsule">
+          <textarea 
+            id="chatInput" 
+            placeholder="Ask Aether AI anything... (Shift+Enter for newline, Enter to send)" 
+            rows="1"
+            autocomplete="off"
+          ></textarea>
+          
+          <div class="input-actions-group">
+            <button class="input-action-btn" id="ragToggleBtn" title="Enable T-Cube Reasoning RAG Context Retrieval">
+              <i data-lucide="database"></i>
+            </button>
+            <button class="input-action-btn" id="voiceBtn" title="Voice Input (Speech-to-Text)">
+              <i data-lucide="mic"></i>
+            </button>
+            <button class="input-send-btn" id="sendBtn" title="Send Message">
+              <i data-lucide="arrow-up"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="engine-indicator-text" id="engineIndicatorText">
+          Loading system configurations...
+        </div>
+      </footer>
+    </main>
+
+    <!-- RIGHT SLIDE-OUT PANEL: Settings Panel -->
+    <div class="settings-backdrop" id="settingsBackdrop"></div>
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <div class="settings-title-area">
+          <i data-lucide="sliders"></i>
+          <h2>Control Center</h2>
+        </div>
+        <button class="icon-btn" id="closeSettingsBtn" title="Close Settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="settings-content">
+        <!-- Tab Controls -->
+        <div class="settings-tabs">
+          <button class="tab-btn active" data-tab="provider-tab">Provider</button>
+          <button class="tab-btn" data-tab="model-tab">Models</button>
+          <button class="tab-btn" data-tab="advanced-tab">Params</button>
+          <button class="tab-btn" data-tab="rag-tab" id="ragTabTrigger">Knowledge</button>
+        </div>
+
+        <!-- TAB 1: API PROVIDER -->
+        <div class="tab-panel active" id="provider-tab">
+          <div class="section-label">Select AI Provider</div>
+          <div class="provider-grid">
+            <label class="provider-card active" data-provider="ollama">
+              <input type="radio" name="provider-choice" value="ollama" checked class="hidden-radio">
+              <i data-lucide="terminal" class="provider-icon"></i>
+              <div class="provider-card-name">Ollama (Local)</div>
+              <div class="provider-card-desc">Run offline models on your local hardware.</div>
+            </label>
+
+            <label class="provider-card" data-provider="openai">
+              <input type="radio" name="provider-choice" value="openai" class="hidden-radio">
+              <i data-lucide="sparkles" class="provider-icon"></i>
+              <div class="provider-card-name">OpenAI API</div>
+              <div class="provider-card-desc">Connect to online GPT-4o, GPT-4, or GPT-3.5.</div>
+            </label>
+
+            <label class="provider-card" data-provider="gemini">
+              <input type="radio" name="provider-choice" value="gemini" class="hidden-radio">
+              <i data-lucide="orbit" class="provider-icon"></i>
+              <div class="provider-card-name">Google Gemini</div>
+              <div class="provider-card-desc">High speed flash and reasoning models.</div>
+            </label>
+
+            <label class="provider-card" data-provider="custom">
+              <input type="radio" name="provider-choice" value="custom" class="hidden-radio">
+              <i data-lucide="cpu" class="provider-icon"></i>
+              <div class="provider-card-name">Custom API</div>
+              <div class="provider-card-desc">Connect to LM Studio, LocalAI, vLLM, etc.</div>
+            </label>
+          </div>
+
+          <div class="form-group" id="baseUrlGroup">
+            <label for="settingsBaseUrl">API Base URL</label>
+            <div class="input-with-icon">
+              <i data-lucide="link"></i>
+              <input type="text" id="settingsBaseUrl" placeholder="http://localhost:11434">
+            </div>
+            <span class="input-helper">The local or remote server endpoint URL.</span>
+          </div>
+
+          <div class="form-group" id="apiKeyGroup" style="display: none;">
+            <label for="settingsApiKey">API Bearer Token / Key</label>
+            <div class="input-with-icon">
+              <i data-lucide="key-round"></i>
+              <input type="password" id="settingsApiKey" placeholder="sk-...">
+              <button class="key-toggle" id="apiKeyVisibilityBtn" type="button">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+            <span class="input-helper">Your secret key. Saved strictly in local browser cache.</span>
+          </div>
+
+          <button class="btn btn-secondary w-full" id="testConnBtn">
+            <i data-lucide="activity"></i>
+            <span>Test API Connection</span>
+          </button>
+        </div>
+
+        <!-- TAB 2: MODEL SELECTION -->
+        <div class="tab-panel" id="model-tab">
+          <div class="form-group">
+            <label for="settingsModel">Active Model</label>
+            <div class="select-wrapper">
+              <i data-lucide="box" class="select-icon"></i>
+              <select id="settingsModel" class="w-full">
+                <!-- Will be dynamically populated or offer a text fallback -->
+              </select>
+            </div>
+            <span class="input-helper">Choose the specific neural network model to execute your prompt.</span>
+          </div>
+
+          <!-- Fallback input for custom models -->
+          <div class="form-group" id="customModelInputGroup" style="display: none;">
+            <label for="settingsCustomModelName">Model Name (Manual String)</label>
+            <div class="input-with-icon">
+              <i data-lucide="type"></i>
+              <input type="text" id="settingsCustomModelName" placeholder="e.g. llama3:8b, gpt-4o, gemini-1.5-flash">
+            </div>
+            <span class="input-helper">Input the exact model string required by your custom endpoint.</span>
+          </div>
+
+          <div class="ollama-guide-card" id="ollamaGuideCard">
+            <div class="guide-header">
+              <i data-lucide="info"></i>
+              <h4>Ollama Setup Tutorial</h4>
+            </div>
+            <p>To run models offline locally on your own computer:</p>
+            <ol>
+              <li>Download & install Ollama from <a href="https://ollama.com" target="_blank" rel="noopener">ollama.com</a>.</li>
+              <li>Open your terminal and pull a model: <br><code>ollama run llama3</code> or <code>ollama run gemma</code>.</li>
+              <li>Start this server, and the dropdown above will auto-populate with your downloaded local models!</li>
+            </ol>
+          </div>
+
+          <div class="ollama-guide-card" id="lmStudioGuideCard" style="display: none;">
+            <div class="guide-header">
+              <i data-lucide="info"></i>
+              <h4>LM Studio Setup Tutorial</h4>
+            </div>
+            <p>To run models offline using LM Studio:</p>
+            <ol>
+              <li>Open **LM Studio** and download your model (e.g., **Gemma 4B / 2B / 9B**).</li>
+              <li>Navigate to the **Local Server** tab (the double-headed arrow icon on the left).</li>
+              <li>Choose your model in the top dropdown and click **Start Server**.</li>
+              <li>Use the default port **1234**, so the Base URL is: <br><code>http://localhost:1234/v1</code>.</li>
+              <li>Type any model name (e.g. <code>gemma</code>) or leave it default; LM Studio will auto-route to your loaded model!</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- TAB 3: PARAMETERS -->
+        <div class="tab-panel" id="advanced-tab">
+          <div class="form-group">
+            <div class="slider-header">
+              <label for="settingsTemperature">Temperature (Creativity)</label>
+              <span class="slider-value" id="tempValDisplay">0.7</span>
+            </div>
+            <input type="range" id="settingsTemperature" min="0.0" max="1.5" step="0.1" value="0.7" class="slider">
+            <div class="slider-labels">
+              <span>Deterministic</span>
+              <span>Balanced</span>
+              <span>Highly Creative</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="settingsMaxTokens">Max Tokens per Response</label>
+            <div class="input-with-icon">
+              <i data-lucide="hash"></i>
+              <input type="number" id="settingsMaxTokens" min="128" max="16384" step="128" value="2048">
+            </div>
+            <span class="input-helper">Defines the maximum response size (tokens roughly equate to 3/4 of a word).</span>
+          </div>
+
+          <div class="form-group">
+            <label for="settingsSystemPrompt">System Prompt (Persona)</label>
+            <textarea id="settingsSystemPrompt" rows="5" placeholder="You are a helpful, professional AI assistant. Answer concisely."></textarea>
+            <span class="input-helper">Sets the core personality and operating boundary of the model.</span>
+          </div>
+        </div>
+
+        <!-- TAB 4: KNOWLEDGE BASE (RAG) -->
+        <div class="tab-panel" id="rag-tab">
+          <div class="section-label">Local Vector Store (RAG)</div>
+          
+          <div class="rag-upload-zone" id="ragUploadZone">
+            <i data-lucide="upload-cloud" class="upload-icon"></i>
+            <h4>Kéo & thả tài liệu của bạn vào đây</h4>
+            <p>Hỗ trợ PDF, Word, Text, Markdown hoặc JSON (.pdf, .docx, .txt, .md, .json)</p>
+            <button class="btn btn-secondary btn-sm" id="ragBrowseBtn" type="button">Chọn tệp tin</button>
+            <input type="file" id="ragFileInput" accept=".txt,.md,.json,.csv,.pdf,.docx" style="display: none;">
+          </div>
+
+          <div class="rag-status-card" id="ragStatusCard">
+            <div class="rag-status-header">
+              <i data-lucide="info"></i>
+              <h4>How it works</h4>
+            </div>
+            <p>AetherChat chunks text and generates <strong>100% local embeddings</strong> via your active model engine (or Ollama's <code>nomic-embed-text</code>). The data remains private on your machine.</p>
+          </div>
+
+          <div class="section-label" style="margin-top: 25px;">Uploaded Documents (<span id="ragFilesCount">0</span>)</div>
+          <div class="rag-files-list" id="ragFilesList">
+            <!-- Uploaded file badges will go here -->
+            <div class="rag-empty-state" id="ragEmptyState">No files uploaded yet. Add files above to build your private context.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Footer -->
+      <div class="settings-footer">
+        <button class="btn btn-secondary" id="resetSettingsBtn">Reset Defaults</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">Save & Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Markdown Parser Script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
+  <!-- Highlight.js Script for Syntax Highlighting -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <!-- Highlight.js Languages support (additional languages are auto-loaded by default in this build) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+
+  <!-- Core App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
